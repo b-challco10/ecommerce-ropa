@@ -85,9 +85,9 @@ export default async function HomePage() {
   const allProducts = products ?? [];
 
   const newest = allProducts.slice(0, 8);
-  const offers = allProducts
-    .filter((p) => p.sale_price !== null && p.sale_price < p.price)
-    .slice(0, 4);
+const offers = allProducts
+  .filter((p) => p.sale_price !== null && p.sale_price > 0 && p.sale_price < p.price)
+  .slice(0, 4);
 
   // Foto del banner: la del producto más reciente que tenga imagen.
   const heroImage =

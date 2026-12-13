@@ -25,8 +25,11 @@ export default function ProductCard({
   soldOut = false,
   priority = false,
 }: Props) {
-  const hasOffer =
-    salePrice !== null && salePrice !== undefined && salePrice < price;
+const hasOffer =
+  salePrice !== null &&
+  salePrice !== undefined &&
+  salePrice > 0 &&
+  salePrice < price;
 
   return (
     <Link href={`/producto/${id}`} className="group block">

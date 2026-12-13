@@ -164,5 +164,5 @@ export function effectivePrice(product: CatalogProduct) {
   const price = Number(product.price);
   const sale = product.sale_price === null ? null : Number(product.sale_price);
 
-  return sale !== null && sale < price ? sale : price;
+  return sale !== null && sale > 0 && sale < price ? sale : price;
 }
