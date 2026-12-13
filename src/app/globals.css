@@ -1,26 +1,509 @@
-@import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@custom-variant dark (&:is(.dark *));
+
+/* =====================================================
+   TOKENS DE TAILWIND CSS 4
+===================================================== */
 
 @theme inline {
+  --color-primary-tint: var(--primary-tint);
+  /* dentro de @theme inline */
+--color-destructive-foreground: var(--destructive-foreground);
+--color-warning-foreground: var(--warning-foreground);
+--color-whatsapp-foreground: var(--whatsapp-foreground);
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-inter);
+  --font-heading: var(--font-inter);
+
+  --text-title: clamp(1.5rem, 2vw, 1.875rem);
+  --text-title--line-height: 1.2;
+  --text-title--font-weight: 700;
+
+  --text-subtitle: 1.125rem;
+  --text-subtitle--line-height: 1.4;
+  --text-subtitle--font-weight: 600;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+
+  --text-price: 1.25rem;
+  --text-price--line-height: 1.3;
+  --text-price--font-weight: 700;
+
+  --text-button: 1rem;
+  --text-button--line-height: 1.5;
+  --text-button--font-weight: 600;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+
+  --color-whatsapp: var(--whatsapp);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* =====================================================
+   MODO CLARO - TIENDA
+===================================================== */
+
+:root {
+  color-scheme: light;
+  --primary-tint: color-mix(in srgb, var(--primary) 14%, #ffffff);
+  /* dentro de :root */
+--destructive-foreground: #ffffff;
+--warning-foreground: #1c1917;
+--whatsapp-foreground: #111111;
+
+  --background: #ffffff;
+  --foreground: #1c1917;
+
+  --card: #f5f5f4;
+  --card-foreground: #1c1917;
+
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+
+  /* Celeste principal */
+  --primary: #0284c7;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgb(2 132 199 / 12%);
+
+  --secondary: #f5f5f4;
+  --secondary-foreground: #1c1917;
+
+  --muted: #f5f5f4;
+  --muted-foreground: #78716c;
+
+  --accent: #e0f2fe;
+  --accent-foreground: #0369a1;
+
+  --destructive: #dc2626;
+
+  --border: #e7e5e4;
+  --input: #e7e5e4;
+  --ring: #0284c7;
+
+  /* Estados */
+  --success: #16a34a;
+  --warning: #f59e0b;
+  --error: #dc2626;
+  --info: #0284c7;
+
+  /* WhatsApp */
+  --whatsapp: #25d366;
+
+  /* Gráficos */
+  --chart-1: #0284c7;
+  --chart-2: #78716c;
+  --chart-3: #a8a29e;
+  --chart-4: #57534e;
+  --chart-5: #292524;
+
+  --radius: 0.625rem;
+
+  /* Sidebar */
+  --sidebar: #f5f5f4;
+  --sidebar-foreground: #1c1917;
+  --sidebar-primary: #0284c7;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e0f2fe;
+  --sidebar-accent-foreground: #0369a1;
+  --sidebar-border: #e7e5e4;
+  --sidebar-ring: #0284c7;
+}
+
+/* =====================================================
+   MODO OSCURO - TIENDA
+===================================================== */
+
+.dark {
+  color-scheme: dark;
+  --primary-tint: color-mix(in srgb, var(--primary) 22%, #0c0a09);
+/* dentro de .dark */
+--destructive-foreground: #111111;
+--warning-foreground: #1c1917;
+--whatsapp-foreground: #111111;
+  --background: #0c0a09;
+  --foreground: #fafaf9;
+
+  --card: #1c1917;
+  --card-foreground: #fafaf9;
+
+  --popover: #1c1917;
+  --popover-foreground: #fafaf9;
+
+  /* Celeste principal */
+  --primary: #38bdf8;
+  --primary-foreground: #111111;
+  --primary-soft: rgb(56 189 248 / 15%);
+
+  --secondary: #292524;
+  --secondary-foreground: #fafaf9;
+
+  --muted: #292524;
+  --muted-foreground: #a8a29e;
+
+  --accent: #082f49;
+  --accent-foreground: #7dd3fc;
+
+  --destructive: #f87171;
+
+  --border: #292524;
+  --input: #292524;
+  --ring: #38bdf8;
+
+  /* Estados */
+  --success: #22c55e;
+  --warning: #fbbf24;
+  --error: #f87171;
+  --info: #38bdf8;
+
+  /* WhatsApp */
+  --whatsapp: #25d366;
+
+  /* Gráficos */
+  --chart-1: #38bdf8;
+  --chart-2: #a8a29e;
+  --chart-3: #78716c;
+  --chart-4: #57534e;
+  --chart-5: #292524;
+
+  --sidebar: #1c1917;
+  --sidebar-foreground: #fafaf9;
+  --sidebar-primary: #38bdf8;
+  --sidebar-primary-foreground: #111111;
+  --sidebar-accent: #292524;
+  --sidebar-accent-foreground: #fafaf9;
+  --sidebar-border: #292524;
+  --sidebar-ring: #38bdf8;
+}
+
+/* =====================================================
+   IDENTIDAD VISUAL EXCLUSIVA DEL ADMINISTRADOR
+   Se conserva el diseño azul original.
+===================================================== */
+
+.admin-theme {
+  color-scheme: light;
+/* dentro de .admin-theme (para que no herede los del modo oscuro) */
+--destructive-foreground: #ffffff;
+--warning-foreground: #07356b;
+--whatsapp-foreground: #111111;
+  --background: #f3f8fc;
+  --foreground: #07356b;
+
+  --card: #ffffff;
+  --card-foreground: #07356b;
+
+  --popover: #ffffff;
+  --popover-foreground: #07356b;
+
+  --primary: #087fe5;
+  --primary-foreground: #ffffff;
+  --primary-soft: #eaf5ff;
+
+  --secondary: #eaf5ff;
+  --secondary-foreground: #07356b;
+
+  --muted: #edf4fa;
+  --muted-foreground: #526b83;
+
+  --accent: #e4f6fb;
+  --accent-foreground: #07356b;
+
+  --destructive: #dc2626;
+
+  --border: #dfeaf3;
+  --input: #dfeaf3;
+  --ring: #20b9dc;
+
+  --success: #16a34a;
+  --warning: #d97706;
+  --error: #dc2626;
+  --info: #087fe5;
+
+  --whatsapp: #25d366;
+
+  --sidebar: #07356b;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #087fe5;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #10477e;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #174d7d;
+  --sidebar-ring: #20b9dc;
+}
+
+/* =====================================================
+   ESTILOS GENERALES
+===================================================== */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    min-height: 100%;
+  }
+
+  body {
+    min-height: 100%;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter), sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  button {
+    font-weight: 600;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-inter), sans-serif;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* =====================================================
+   TRANSICIONES SUAVES
+===================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  body * {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-duration: 180ms;
+    transition-timing-function: ease;
+  }
+}
+/* =====================================================
+   BANNER LED (matriz de puntos) - tienda
+===================================================== */
+
+.led-banner {
+  --px: 4px; /* tamaño de cada LED */
+  --led-bg: var(--primary);
+  --led-on: var(--primary-foreground);
+  /* Ajuste vertical del texto si los puntos no coinciden con las letras */
+  --led-y: 0px;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: calc(var(--px) * 10);
+  overflow: hidden;
+  background: var(--led-bg);
+  color: var(--led-on);
+  border-bottom: 1px solid color-mix(in srgb, var(--led-on) 22%, transparent);
+}
+
+/* Modo oscuro: panel oscuro y LEDs brillantes */
+.dark .led-banner {
+  --led-bg: color-mix(in srgb, var(--primary) 14%, #000);
+  --led-on: var(--primary);
+}
+
+@media (max-width: 640px) {
+  .led-banner {
+    --px: 3px;
+  }
+}
+
+.led-screen {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  filter: drop-shadow(
+    0 0 3px color-mix(in srgb, var(--led-on) 70%, transparent)
+  );
+}
+
+/* Sin brillo en celulares: es lo más pesado de dibujar */
+@media (max-width: 640px) {
+  .led-screen {
+    filter: none;
+  }
+}
+
+.led-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: calc(var(--px) * 8);
+  animation: led-scroll var(--led-duration, 32s) linear infinite;
+  will-change: transform;
+
+  /* LEDs apagados: puntos tenues detrás del texto */
+  background: color-mix(in srgb, var(--led-on) 14%, transparent);
+
+  /* Convierte todo en una rejilla de puntos redondos */
+  -webkit-mask-image: radial-gradient(circle at center, #000 0 40%, transparent 46%);
+  mask-image: radial-gradient(circle at center, #000 0 40%, transparent 46%);
+  -webkit-mask-size: var(--px) var(--px);
+  mask-size: var(--px) var(--px);
+}
+
+.led-banner[data-paused="true"] .led-track {
+  animation-play-state: paused;
+}
+
+/* En computadora también se pausa con el mouse encima */
+@media (hover: hover) {
+  .led-banner:hover .led-track {
+    animation-play-state: paused;
+  }
+}
+
+.led-group {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.led-item {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding-left: calc(var(--px) * 12);
+  font-family: var(--font-pixel), ui-monospace, monospace;
+  font-size: calc(var(--px) * 8); /* 1 píxel de la fuente = 1 LED */
+  line-height: calc(var(--px) * 8);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--led-on);
+  transform: translateY(var(--led-y));
+}
+
+.led-icon {
+  display: block;
+  flex-shrink: 0;
+  margin: 0 calc(var(--px) * 4);
+}
+
+.led-pause {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 100%;
+  color: var(--led-on);
+  background: var(--led-bg);
+  border-left: 1px solid color-mix(in srgb, var(--led-on) 22%, transparent);
+}
+
+.led-pause:hover {
+  background: color-mix(in srgb, var(--led-on) 15%, var(--led-bg));
+}
+
+.led-pause:focus-visible {
+  outline: 2px solid var(--led-on);
+  outline-offset: -4px;
+}
+
+.led-static {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  padding: 0 16px;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@keyframes led-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+/* Quien pide menos movimiento ve una franja fija con el primer mensaje */
+@media (prefers-reduced-motion: reduce) {
+  .led-screen,
+  .led-pause {
+    display: none;
+  }
+
+  .led-static {
+    display: block;
+  }
 }
