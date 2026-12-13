@@ -444,6 +444,7 @@
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--led-on);
+  
   transform: translateY(var(--led-y));
 }
 
