@@ -9,23 +9,27 @@ type Props = {
   code: string;
   phone: string;
   onUploaded: () => void;
+  buttonLabel?: string;
 };
 
-type Notice = {
-  variant: "success" | "error";
+type ErrorNotice = {
   title: string;
   message: string;
 };
 
-export default function ProofUploader({ code, phone, onUploaded }: Props) {
+export default function ProofUploader({
+  code,
+  phone,
+  onUploaded,
+  buttonLabel = "Subir captura del pago",
+}: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const previewRef = useRef<string | null>(null);
 
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [error, setError] = useState<ErrorNotice | null>(null);
 
   // Libera la vista previa al salir.
   useEffect(() => {
@@ -53,8 +57,7 @@ export default function ProofUploader({ code, phone, onUploaded }: Props) {
       setNewPreview(await prepareProofImage(picked));
     } catch (cause) {
       setNewPreview(null);
-      setNotice({
-        variant: "error",
+      setError({
         title: "No pudimos leer la imagen",
         message:
           cause instanceof Error
@@ -86,8 +89,7 @@ export default function ProofUploader({ code, phone, onUploaded }: Props) {
       } | null;
 
       if (!response.ok || !result?.ok) {
-        setNotice({
-          variant: "error",
+        setError({
           title: "No se pudo enviar",
           message:
             result?.error ??
@@ -97,17 +99,10 @@ export default function ProofUploader({ code, phone, onUploaded }: Props) {
       }
 
       setNewPreview(null);
-      setDone(true);
-      setNotice({
-        variant: "success",
-        title: "¡Comprobante enviado!",
-        message:
-          "El vendedor lo revisará y confirmará tu pago. Puedes volver a esta página cuando quieras para ver el estado de tu pedido.",
-      });
+      // La pantalla del pedido se encarga de celebrar y de recargar el estado.
       onUploaded();
     } catch {
-      setNotice({
-        variant: "error",
+      setError({
         title: "Sin conexión",
         message:
           "No pudimos enviar tu comprobante. Revisa tu internet e intenta de nuevo.",
@@ -181,16 +176,16 @@ export default function ProofUploader({ code, phone, onUploaded }: Props) {
           className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background text-base font-semibold hover:bg-muted"
         >
           <ImagePlus size={20} />
-          {done ? "Subir otra captura" : "Subir captura del pago"}
+          {buttonLabel}
         </button>
       )}
 
       <NoticeDialog
-        open={notice !== null}
-        variant={notice?.variant ?? "info"}
-        title={notice?.title ?? ""}
-        message={notice?.message ?? ""}
-        onClose={() => setNotice(null)}
+        open={error !== null}
+        variant="error"
+        title={error?.title ?? ""}
+        message={error?.message ?? ""}
+        onClose={() => setError(null)}
       />
     </div>
   );

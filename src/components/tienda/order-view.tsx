@@ -11,15 +11,18 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Check,
-  CircleX,
+  CircleCheck,
   Copy,
   ExternalLink,
-  LoaderCircle,
   MessageSquareText,
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
+import NoticeDialog from "@/components/tienda/notice-dialog";
 import ProofUploader from "@/components/tienda/proof-uploader";
+import PurchaseCelebration, {
+  friendlyName,
+} from "@/components/tienda/purchase-celebration";
 import { trackOrder } from "@/lib/order-actions";
 import {
   phoneFor,
@@ -35,14 +38,14 @@ import {
 } from "@/lib/orders";
 import { formatPrice } from "@/lib/format";
 import { whatsappUrl } from "@/lib/contact";
-
+import OrderStatusCard from "@/components/tienda/order-status";
 type Props = {
   code: string;
   storeName: string;
   whatsapp: string | null;
 };
-
-const FLOW = ["por_confirmar_pago", "pagado", "enviado", "entregado"] as const;
+/** Máximo de comprobantes por pedido (el mismo límite que el servidor). */
+const MAX_PROOFS = 5;
 
 const BADGE: Record<OrderStatus, string> = {
   por_confirmar_pago: "bg-warning text-warning-foreground",
@@ -212,7 +215,10 @@ function PhoneForm({
         </p>
       )}
 
-      <label htmlFor="op-phone" className="mb-2 mt-4 block text-small font-semibold">
+      <label
+        htmlFor="op-phone"
+        className="mb-2 mt-4 block text-small font-semibold"
+      >
         Teléfono del pedido
       </label>
 
@@ -221,7 +227,9 @@ function PhoneForm({
         type="tel"
         inputMode="tel"
         value={phone}
-        onChange={(event) => setPhone(event.target.value.replace(/[^\d+\s-]/g, ""))}
+        onChange={(event) =>
+          setPhone(event.target.value.replace(/[^\d+\s-]/g, ""))
+        }
         autoComplete="tel"
         maxLength={20}
         placeholder="Ej: 71234567"
@@ -243,6 +251,7 @@ function PhoneForm({
   );
 }
 
+/** Pago con QR: solo se muestra mientras todavía no hay comprobante. */
 function PaymentCard({
   order,
   phone,
@@ -356,141 +365,98 @@ function PaymentCard({
       {/* Comprobante */}
       <div className="mt-6 border-t border-border pt-5">
         <h3 className="text-base font-semibold">Sube tu comprobante</h3>
-        {order.proofsCount > 0 && (
-          <div
-            role="status"
-            className="mb-4 mt-3 flex items-start gap-3 rounded-xl bg-success/15 p-4 text-base font-medium"
-          >
-            <Check size={20} className="mt-0.5 shrink-0 text-success" />
-            <span>
-              Recibimos tu comprobante. El vendedor lo está revisando y
-              confirmará tu pago.
-            </span>
-          </div>
-        )}
 
-        {order.proofsCount === 0 && (
-          <p className="mb-3 mt-1 text-small text-muted-foreground">
-            Después de pagar, sube una captura del pago para que el vendedor lo
-            confirme.
-          </p>
-        )}
+        <p className="mb-3 mt-1 text-small text-muted-foreground">
+          Después de pagar, sube una captura del pago para que el vendedor lo
+          confirme.
+        </p>
 
-        {order.proofsCount < 5 ? (
-          <ProofUploader
-            code={order.code}
-            phone={phone}
-            onUploaded={onUploaded}
-          />
-        ) : (
-          <p className="text-small text-muted-foreground">
-            Ya alcanzaste el máximo de comprobantes para este pedido.
-          </p>
-        )}
+        <ProofUploader
+          code={order.code}
+          phone={phone}
+          onUploaded={onUploaded}
+        />
       </div>
     </section>
   );
 }
 
-function Timeline({ order }: { order: TrackedOrder }) {
-  if (order.status === "cancelado") {
-    const cancelledAt = [...order.history]
-      .reverse()
-      .find((entry) => entry.status === "cancelado")?.at;
+/** Reemplaza al QR cuando el cliente ya subió su comprobante. */
+function ProofReceivedCard({
+  order,
+  phone,
+  onUploaded,
+}: {
+  order: TrackedOrder;
+  phone: string;
+  onUploaded: () => void;
+}) {
+  const [showExtra, setShowExtra] = useState(false);
 
-    return (
-      <section className="rounded-2xl border border-destructive p-5">
-        <div className="flex items-start gap-3">
-          <CircleX size={24} className="mt-0.5 shrink-0 text-destructive" />
-
-          <div>
-            <h2 className="text-subtitle">Pedido cancelado</h2>
-            {cancelledAt && (
-              <p className="text-small text-muted-foreground">
-                {formatDate(cancelledAt)}
-              </p>
-            )}
-            <p className="mt-2 text-body text-muted-foreground">
-              Si ya pagaste o crees que es un error, escríbenos por WhatsApp.
-            </p>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  const current = FLOW.indexOf(order.status as (typeof FLOW)[number]);
-
-  function dateOf(status: OrderStatus) {
-    const entry = [...order.history]
-      .reverse()
-      .find((item) => item.status === status);
-
-    return entry ? formatDate(entry.at) : "";
-  }
+  const name = friendlyName(order.buyerName);
+  const plural = order.proofsCount > 1;
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5">
-      <h2 className="text-subtitle">Estado de tu pedido</h2>
+    <section className="rounded-2xl border border-success/40 bg-success/10 p-5">
+      <div className="flex items-start gap-4">
+        <span
+          aria-hidden="true"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-success/20 text-success"
+        >
+          <CircleCheck size={28} />
+        </span>
 
-      <ol className="mt-5">
-        {FLOW.map((step, index) => {
-          const done = index < current || order.status === "entregado";
-          const active = index === current && order.status !== "entregado";
-          const isLast = index === FLOW.length - 1;
-          const date = dateOf(step);
+        <div className="min-w-0">
+          <h2 className="break-words text-subtitle">
+            ¡Gracias por tu compra{name ? `, ${name}` : ""}!
+          </h2>
 
-          return (
-            <li key={step} className="flex gap-4">
-              <div className="flex flex-col items-center">
-                <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                    done
-                      ? "bg-primary text-primary-foreground"
-                      : active
-                        ? "border-2 border-primary"
-                        : "border border-border"
-                  }`}
-                >
-                  {done ? (
-                    <Check size={16} />
-                  ) : active ? (
-                    <span className="h-3 w-3 rounded-full bg-primary" />
-                  ) : null}
-                </span>
+          <p className="mt-1 text-body">
+            Recibimos {plural ? "tus comprobantes" : "tu comprobante"} y
+            estamos verificando tu pago. Cuando el vendedor lo confirme, verás
+            el cambio en el estado de tu pedido.
+          </p>
+        </div>
+      </div>
 
-                {!isLast && (
-                  <span
-                    className={`my-1 min-h-6 w-0.5 flex-1 ${
-                      done ? "bg-primary" : "bg-border"
-                    }`}
-                  />
-                )}
-              </div>
+      <div className="mt-4 border-t border-success/30 pt-4">
+        {order.proofsCount >= MAX_PROOFS ? (
+          <p className="text-small text-muted-foreground">
+            Ya enviaste el máximo de comprobantes para este pedido.
+          </p>
+        ) : showExtra ? (
+          <div className="space-y-2">
+            <ProofUploader
+              code={order.code}
+              phone={phone}
+              buttonLabel="Subir otra captura"
+              onUploaded={() => {
+                setShowExtra(false);
+                onUploaded();
+              }}
+            />
 
-              <div className={isLast ? "" : "pb-5"}>
-                <p
-                  className={`text-base ${
-                    done || active
-                      ? "font-semibold"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  {statusLabel(step, order.shippingMethod)}
-                </p>
-
-                {date && (done || active) && (
-                  <p className="text-small text-muted-foreground">{date}</p>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+            <button
+              type="button"
+              onClick={() => setShowExtra(false)}
+              className="flex h-11 items-center text-small font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              Cancelar
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowExtra(true)}
+            className="flex h-11 items-center text-small font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            ¿Te equivocaste de captura? Sube otra
+          </button>
+        )}
+      </div>
     </section>
   );
 }
-
 function Summary({ order }: { order: TrackedOrder }) {
   return (
     <section className="rounded-2xl border border-border bg-card p-5">
@@ -592,6 +558,11 @@ export default function OrderView({ code, storeName, whatsapp }: Props) {
     result: TrackResult | null;
   }>({ key: "", result: null });
 
+  // "first": primer comprobante (celebración). "extra": uno adicional (aviso simple).
+  const [celebration, setCelebration] = useState<"first" | "extra" | null>(
+    null
+  );
+
   useEffect(() => {
     if (!phone) return;
 
@@ -622,7 +593,18 @@ export default function OrderView({ code, storeName, whatsapp }: Props) {
 
   function submitPhone(value: string) {
     saveOrderAccess(code, value);
-    setTick((value) => value + 1);
+    setTick((current) => current + 1);
+  }
+
+  function handleUploaded(first: boolean) {
+    setCelebration(first ? "first" : "extra");
+    setTick((current) => current + 1);
+  }
+
+  function closeCelebration() {
+    setCelebration(null);
+    // Así se ve arriba la tarjeta de "Gracias por tu compra".
+    window.scrollTo({ top: 0 });
   }
 
   if (!hydrated) return <Skeleton />;
@@ -642,12 +624,15 @@ export default function OrderView({ code, storeName, whatsapp }: Props) {
       </Shell>
     );
   }
+
   // Mientras se actualiza se sigue mostrando el pedido anterior: no hay
   // parpadeo y el cliente no pierde lo que estaba haciendo.
   const sameOrder = loaded.key.startsWith(`${code}|${phone}|`);
   const refreshing = loaded.key !== key;
   const result = sameOrder ? loaded.result : null;
+
   if (!result || (!result.ok && refreshing)) return <Skeleton />;
+
   if (!result.ok) {
     if (result.reason === "not_found" || result.reason === "invalid") {
       return (
@@ -674,7 +659,7 @@ export default function OrderView({ code, storeName, whatsapp }: Props) {
 
           <button
             type="button"
-            onClick={() => setTick((value) => value + 1)}
+            onClick={() => setTick((current) => current + 1)}
             className="flex h-12 items-center gap-2 rounded-xl border border-border px-6 text-base font-semibold hover:bg-muted"
           >
             <RefreshCw size={18} />
@@ -688,6 +673,19 @@ export default function OrderView({ code, storeName, whatsapp }: Props) {
   const order = result.order;
   const waHref = whatsapp ? whatsappUrl(whatsapp, buildMessage(order)) : null;
   const payable = order.status === "por_confirmar_pago";
+  const proofReceived = payable && order.proofsCount > 0;
+
+  // El mensaje de la celebración siempre dice que ya se subió el comprobante,
+  // aunque el pedido todavía no se haya recargado.
+  const celebrationHref = whatsapp
+    ? whatsappUrl(
+        whatsapp,
+        buildMessage({
+          ...order,
+          proofsCount: Math.max(order.proofsCount, 1),
+        })
+      )
+    : null;
 
   const notifyButton = waHref && order.status !== "entregado" && (
     <a
@@ -721,24 +719,33 @@ export default function OrderView({ code, storeName, whatsapp }: Props) {
       <div className="mt-6 space-y-5">
         {payable && (
           <>
-            <PaymentCard
-              order={order}
-              phone={phone}
-              onUploaded={() => setTick((value) => value + 1)}
-            />
+            {proofReceived ? (
+              <ProofReceivedCard
+                order={order}
+                phone={phone}
+                onUploaded={() => handleUploaded(false)}
+              />
+            ) : (
+              <PaymentCard
+                order={order}
+                phone={phone}
+                onUploaded={() => handleUploaded(true)}
+              />
+            )}
+
             {notifyButton}
           </>
         )}
 
-        <Timeline order={order} />
+        <OrderStatusCard order={order} />
         <Summary order={order} />
 
         {!payable && notifyButton}
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                    <button
+          <button
             type="button"
-            onClick={() => setTick((value) => value + 1)}
+            onClick={() => setTick((current) => current + 1)}
             disabled={refreshing}
             className="flex h-11 items-center gap-2 text-small font-medium text-muted-foreground hover:text-foreground disabled:opacity-60"
           >
@@ -754,6 +761,23 @@ export default function OrderView({ code, storeName, whatsapp }: Props) {
           </Link>
         </div>
       </div>
+
+      <PurchaseCelebration
+        open={celebration === "first"}
+        buyerName={order.buyerName}
+        code={order.code}
+        shippingMethod={order.shippingMethod}
+        whatsappHref={celebrationHref}
+        onClose={closeCelebration}
+      />
+
+      <NoticeDialog
+        open={celebration === "extra"}
+        variant="success"
+        title="Comprobante recibido"
+        message="Agregamos tu captura al pedido. El vendedor revisará todos tus comprobantes."
+        onClose={() => setCelebration(null)}
+      />
     </Shell>
   );
 }

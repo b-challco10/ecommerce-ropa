@@ -1,4 +1,5 @@
 "use client";
+import { saveOrderAccess } from "@/lib/order-access";
 import NoticeDialog from "@/components/tienda/notice-dialog";
 import {
   useEffect,
@@ -421,14 +422,7 @@ export default function CheckoutForm({
         return;
       }
 
-      try {
-        window.sessionStorage.setItem(
-          LAST_ORDER_KEY,
-          JSON.stringify({ code: result.orderCode, phone: parsed.data.phone }),
-        );
-      } catch {
-        // Sin almacenamiento: la pantalla siguiente pedirá el teléfono.
-      }
+    saveOrderAccess(result.orderCode, parsed.data.phone);
 
       setPlaced(true);
       clear();

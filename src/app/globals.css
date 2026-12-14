@@ -508,3 +508,91 @@
     display: block;
   }
 }
+/* =====================================================
+   CELEBRACIÓN DE COMPRA (tienda)
+===================================================== */
+
+.confetti-piece {
+  position: absolute;
+  top: -16px;
+  opacity: 0;
+  animation-name: confetti-fall;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(var(--spin, 720deg));
+  }
+}
+
+@supports (height: 100dvh) {
+  @keyframes confetti-fall {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--drift, 0px), 105dvh, 0) rotate(var(--spin, 720deg));
+    }
+  }
+}
+
+.celebrate-pop {
+  animation: celebrate-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.celebrate-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: celebrate-draw 420ms ease-out 280ms forwards;
+}
+
+@keyframes celebrate-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Quien pide menos movimiento ve el visto fijo y sin confeti */
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece {
+    display: none;
+  }
+
+  .celebrate-pop {
+    animation: none;
+  }
+
+  .celebrate-check {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

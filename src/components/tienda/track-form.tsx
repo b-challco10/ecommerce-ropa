@@ -1,8 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { saveOrderAccess } from "@/lib/order-access";
+import {
+  parseOrderAccess,
+  readOrderAccess,
+  saveOrderAccess,
+  subscribeOrderAccess,
+} from "@/lib/order-access";
 
 /** Acepta el código con o sin "PED-" y en minúsculas. */
 function normalizeCode(value: string) {
@@ -19,8 +24,20 @@ const inputClass = (invalid: boolean) =>
 export default function TrackForm() {
   const router = useRouter();
 
-  const [code, setCode] = useState("");
-  const [phone, setPhone] = useState("");
+  // Último pedido guardado en este navegador (vacío en el servidor).
+  const raw = useSyncExternalStore(
+    subscribeOrderAccess,
+    readOrderAccess,
+    () => ""
+  );
+  const saved = parseOrderAccess(raw);
+
+  // null = el cliente todavía no escribió: se muestra lo guardado.
+  const [typedCode, setCode] = useState<string | null>(null);
+  const [typedPhone, setPhone] = useState<string | null>(null);
+  const code = typedCode ?? saved?.code ?? "";
+  const phone = typedPhone ?? saved?.phone ?? "";
+
   const [errors, setErrors] = useState<{ code?: string; phone?: string }>({});
 
   function onSubmit(event: FormEvent) {

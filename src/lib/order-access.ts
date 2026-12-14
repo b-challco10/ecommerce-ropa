@@ -1,6 +1,6 @@
 /*
- * Guarda en la pestaña (sessionStorage) el código y teléfono del pedido,
- * para no pedir el teléfono otra vez. Se borra al cerrar la pestaña.
+ * Guarda en el navegador (localStorage) el código y teléfono del último pedido,
+ * para no pedirlos otra vez, incluso si el cliente cierra la página.
  */
 import { LAST_ORDER_KEY } from "@/lib/checkout";
 
@@ -9,7 +9,7 @@ let memory = "";
 
 export function readOrderAccess() {
   try {
-    return window.sessionStorage.getItem(LAST_ORDER_KEY) ?? memory;
+    return window.localStorage.getItem(LAST_ORDER_KEY) ?? memory;
   } catch {
     return memory;
   }
@@ -20,7 +20,7 @@ export function saveOrderAccess(code: string, phone: string) {
   memory = value;
 
   try {
-    window.sessionStorage.setItem(LAST_ORDER_KEY, value);
+    window.localStorage.setItem(LAST_ORDER_KEY, value);
   } catch {
     // Sin almacenamiento: se conserva mientras la página siga abierta.
   }
@@ -36,8 +36,10 @@ export function subscribeOrderAccess(listener: () => void) {
   };
 }
 
-/** Teléfono guardado para ese código, o null si no hay. */
-export function phoneFor(raw: string, code: string): string | null {
+/** Código y teléfono guardados, o null si no hay. */
+export function parseOrderAccess(
+  raw: string
+): { code: string; phone: string } | null {
   if (!raw) return null;
 
   try {
@@ -46,14 +48,20 @@ export function phoneFor(raw: string, code: string): string | null {
     if (
       typeof data.code === "string" &&
       typeof data.phone === "string" &&
-      data.code.toUpperCase() === code.toUpperCase() &&
       data.phone.trim()
     ) {
-      return data.phone.trim();
+      return { code: data.code.toUpperCase(), phone: data.phone.trim() };
     }
   } catch {
     // Valor dañado: se ignora.
   }
 
   return null;
+}
+
+/** Teléfono guardado para ese código, o null si no hay. */
+export function phoneFor(raw: string, code: string): string | null {
+  const saved = parseOrderAccess(raw);
+
+  return saved && saved.code === code.toUpperCase() ? saved.phone : null;
 }
